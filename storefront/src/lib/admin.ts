@@ -18,20 +18,26 @@ let publishInProgress=false;
 function updatePublishButton(){const button=$<HTMLButtonElement>('publish-content');button.textContent=retryAvailable&&pendingChanges===0?'Reintentar publicación':'Publicar cambios';button.disabled=!canPublish||(pendingChanges===0&&!retryAvailable)||dirty||busy||publishing||publishInProgress;$('publish-bar').dataset.pending=String(pendingChanges>0);$('publish-bar').dataset.publishing=String(publishInProgress)}
 function renderPublishChanges(changes:any[]){
  const list=$<HTMLUListElement>('publish-change-list');
- if(!changes.length){list.hidden=true;list.replaceChildren();return}
- const visible=changes.slice(0,5).map(change=>`${change.content_type==='book'?'Libro':'Nota'} · ${change.title}${change.action==='created'?' (nuevo)':change.action==='deleted'?' (eliminado)':''}`);
- if(changes.length>visible.length)visible.push(`y ${changes.length-visible.length} más`);
- list.innerHTML=visible.map(item=>`<li>${escape(item)}</li>`).join('');list.hidden=false;
+ const details=$<HTMLDetailsElement>('publish-change-details');
+ const summary=$<HTMLElement>('publish-change-summary');
+ details.hidden=!changes.length;
+ if(!changes.length){list.replaceChildren();details.open=false;return}
+ summary.textContent=`Cambios incluidos (${changes.length} elementos) · desplázate para ver la lista completa`;
+ list.innerHTML=changes.map(change=>{
+  const action=change.action==='created'?' · nuevo':change.action==='deleted'?' · eliminado':' · editado';
+  return `<li>${escape(change.content_type==='book'?'Libro':'Nota')} · ${escape(change.title)}${action}</li>`
+ }).join('');
 }
 async function refreshPublishState(){
  try{
   const state=await api('/api/admin/publish');pendingChanges=Number(state.pending)||0;publishInProgress=!!state.publishing;retryAvailable=!!state.retry_available;canPublish=state.can_publish!==false;
   const changes=pendingChanges>0?(state.changes||[]):(state.last_changes||[]);renderPublishChanges(changes);
   const types=new Set(changes.map((change:any)=>change.content_type));
-  const summary=changes.length?`${changes.length} ${changes.length===1?'cambio':'cambios'}${types.size?`: ${[...types].map(type=>{const count=changes.filter((change:any)=>change.content_type===type).length;return `${count} ${type==='book'?(count===1?'libro':'libros'):(count===1?'nota':'notas')}`}).join(', ')}`:''}.`:pendingChanges?`${pendingChanges} cambios guardados.`:'';
+  const breakdown=types.size?[...types].map(type=>{const count=changes.filter((change:any)=>change.content_type===type).length;return `${count} ${type==='book'?(count===1?'libro':'libros'):(count===1?'nota':'notas')}`}).join(', '):'';
+  const summary=changes.length?`${changes.length} elementos cambiados${breakdown?': '+breakdown:''}.`:pendingChanges?`${pendingChanges} cambios guardados.`:'';
   const mainLink=$<HTMLAnchorElement>('publish-production-link');mainLink.hidden=canPublish;
   $('publish-state').removeAttribute('data-error');
-  $('publish-state').textContent=!canPublish?'Esta vista previa no puede confirmar la publicación. Usa el administrador principal.':state.publishing?'Preparando la publicación…':state.build_pending?'Build en curso. Esta página confirmará cuando el sitio esté actualizado.':state.retry_available?'No se confirmó el build. Revisa Cloudflare o vuelve a intentarlo.':pendingChanges?`${summary} Publica cuando termines tus cambios.`:state.requested_revision>0&&state.build_revision>=state.requested_revision?`Sitio actualizado${summary?` · última publicación: ${summary}`:'.'}`:'No hay cambios pendientes de publicación.';
+  $('publish-state').textContent=!canPublish?'Esta vista previa no puede confirmar la publicación. Usa el administrador principal.':state.publishing?'Preparando la publicación…':state.build_pending?'Build en curso. Esta página confirmará cuando el sitio esté actualizado.':state.retry_available?'No se confirmó el build. Revisa Cloudflare o vuelve a intentarlo.':pendingChanges?`${summary} Abre el detalle para revisar cuáles se incluirán.`:state.requested_revision>0&&state.build_revision>=state.requested_revision?`Sitio actualizado${summary?` · última publicación: ${summary}`:'.'}`:'No hay cambios pendientes de publicación.';
  }
  catch(e){pendingChanges=0;publishInProgress=false;retryAvailable=false;$('publish-state').textContent=(e as Error).message;$('publish-state').setAttribute('data-error','true')}
  updatePublishButton()

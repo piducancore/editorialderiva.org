@@ -8,7 +8,7 @@ import '../../styles/admin.css';
 <nav class="console-nav" aria-label="Administración"><button data-section="books" aria-current="page">Libros</button><button data-section="posts">Notas</button><button data-section="orders">Pedidos</button></nav>
 <p id="admin-message" role="status" aria-live="polite"></p>
 <section id="publish-bar" class="publish-bar" aria-label="Publicación del sitio" data-pending="false" data-publishing="false">
-<div class="publish-copy"><p id="publish-state" role="status" aria-live="polite">Consultando cambios pendientes…</p><ul id="publish-change-list" aria-label="Contenido de esta publicación" hidden></ul><a id="publish-production-link" href="https://editorial-deriva.pages.dev/admin/" hidden>Ir al administrador principal</a></div>
+<div class="publish-copy"><p id="publish-state" role="status" aria-live="polite">Consultando cambios pendientes…</p><details id="publish-change-details" open hidden><summary id="publish-change-summary">Cambios incluidos</summary><ul id="publish-change-list" aria-label="Contenido de esta publicación"></ul></details><a id="publish-production-link" href="https://editorial-deriva.pages.dev/admin/" hidden>Ir al administrador principal</a></div>
 <button id="publish-content" class="button" type="button" disabled>Publicar cambios</button></section>
 <section id="list-view">
 <div class="console-tools"><h2 id="list-title">Libros</h2><button id="create-content" class="button">Nuevo libro</button></div>
