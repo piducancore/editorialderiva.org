@@ -1,17 +1,20 @@
+import { webpayTransactionsEndpoint } from "../../lib/webpay";
+
 interface Env {
   SUPABASE_URL: string;
   SUPABASE_SECRET_KEY: string;
   WEBPAY_COMMERCE_CODE: string;
   WEBPAY_API_KEY: string;
+  WEBPAY_ENVIRONMENT?: string;
 }
 
 type PagesContext = { request: Request; env: Env };
 type Order = { id: string; amount_clp: number; webpay_buy_order: string | null };
 type Payment = { session_id?: string; buy_order?: string; amount?: number; response_code?: number; status?: string };
-const endpoint = "https://webpay3gint.transbank.cl/rswebpaytransaction/api/webpay/v1.2/transactions";
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 const commit = async ({ request, env }: PagesContext) => {
+  const endpoint = webpayTransactionsEndpoint(env);
   const url = new URL(request.url);
   const params = new URLSearchParams(url.search);
   if (request.method === "POST") {

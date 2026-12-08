@@ -1,8 +1,11 @@
+import { webpayTransactionsEndpoint } from "../lib/webpay";
+
 interface Env {
   SUPABASE_URL: string;
   SUPABASE_SECRET_KEY: string;
   WEBPAY_COMMERCE_CODE: string;
   WEBPAY_API_KEY: string;
+  WEBPAY_ENVIRONMENT?: string;
 }
 type PagesContext = { request: Request; env: Env };
 
@@ -44,7 +47,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   });
   if (!result.ok) return response({ error: "Some books are unavailable" }, 409);
   const origin = new URL(request.url).origin;
-  const payment = await fetch("https://webpay3gint.transbank.cl/rswebpaytransaction/api/webpay/v1.2/transactions", {
+  const payment = await fetch(webpayTransactionsEndpoint(env), {
     method: "POST",
     headers: { "Tbk-Api-Key-Id": env.WEBPAY_COMMERCE_CODE, "Tbk-Api-Key-Secret": env.WEBPAY_API_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ buy_order: `ED-${reservationId.replaceAll("-", "").slice(0, 20)}`, session_id: reservationId, amount, return_url: `${origin}/api/webpay/commit` }),

@@ -1,8 +1,11 @@
+import { webpayTransactionsEndpoint } from "../lib/webpay";
+
 interface Env {
   SUPABASE_URL: string;
   SUPABASE_SECRET_KEY: string;
   WEBPAY_COMMERCE_CODE: string;
   WEBPAY_API_KEY: string;
+  WEBPAY_ENVIRONMENT?: string;
   RECONCILE_SECRET: string;
 }
 
@@ -23,13 +26,13 @@ type Payment = {
   status?: string;
 };
 
-const endpoint = "https://webpay3gint.transbank.cl/rswebpaytransaction/api/webpay/v1.2/transactions";
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: { "content-type": "application/json", "cache-control": "no-store" },
 });
 
 export const onRequestPost = async ({ request, env }: { request: Request; env: Env }) => {
+  const endpoint = webpayTransactionsEndpoint(env);
   if (!env.RECONCILE_SECRET || request.headers.get("authorization") !== `Bearer ${env.RECONCILE_SECRET}`) {
     return json({ error: "Unauthorized" }, 401);
   }
