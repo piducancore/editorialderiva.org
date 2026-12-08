@@ -27,6 +27,12 @@ import '../../styles/admin.css';
 <label data-book>Precio CLP<input name="price_clp" type="number" min="0" step="1"></label>
 <label data-book>Fecha de publicación<input name="book_published_at" type="date" min="1400-01-01" max="2100-12-31" required></label>
 <small data-book class="full publication-date-help">En libros con solo el año registrado, la fecha inicial es el 1 de enero. Ajusta el día si conoces la fecha exacta.</small>
+<label data-book>Número de páginas<input name="pages" type="number" min="1" step="1"></label>
+<label data-book>ISBN<input name="isbn" inputmode="numeric" autocomplete="off"></label>
+<label data-book>Alto (cm)<input name="height_cm" type="number" min="0.1" step="0.1"></label>
+<label data-book>Ancho (cm)<input name="width_cm" type="number" min="0.1" step="0.1"></label>
+<label data-book>Categorías<input name="categories" placeholder="Separadas por coma"></label>
+<label data-book>Colecciones<input name="collections" placeholder="Separadas por coma"></label>
 <label data-book id="initial-stock">Stock inicial<input name="stock_on_hand" type="number" min="0" step="1" value="0"></label>
 <p data-book id="stock-info" hidden></p>
 <label data-post hidden>Fecha de publicación<input name="published_at" type="date"></label>
