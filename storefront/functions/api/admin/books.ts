@@ -12,15 +12,15 @@ const validDetails=(b:any)=>isStringArray(b.authors)&&isStringArray(b.categories
 const bookDetails=(b:any)=>({p_collections:b.collections||[],p_categories:b.categories||[],p_isbn:b.isbn||null,p_pages:b.pages||null,p_height_cm:b.height_cm||null,p_width_cm:b.width_cm||null});
 export const onRequestPost=async({request,env}:{request:Request;env:Env})=>{
  const b=await request.json().catch(()=>null) as any;
- if(!b?.title||!b?.slug||!b?.description||!Number.isInteger(b.price_clp)||b.price_clp<0||!isValidBookDate(b.published_at)||!Number.isInteger(b.stock_on_hand)||b.stock_on_hand<0||!validDetails(b))return json({error:'Revisa los datos del libro.'},400);
- const r=await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/admin_create_book`,{method:'POST',headers:h(env),body:JSON.stringify({p_id:crypto.randomUUID(),p_title:b.title,p_slug:b.slug,p_description:b.description,p_authors:b.authors,p_price:b.price_clp,p_published_at:b.published_at,p_published:!!b.published,p_stock:b.stock_on_hand,...bookDetails(b),p_cover_url:b.cover_url||null})});
+ if(!b?.title||!b?.slug||!b?.description||!Number.isInteger(b.price_clp)||b.price_clp<0||!isValidBookDate(b.published_at)||!Number.isInteger(b.available_quantity)||b.available_quantity<0||b.available_quantity>100000||!validDetails(b))return json({error:'Revisa los datos del libro.'},400);
+ const r=await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/admin_create_book`,{method:'POST',headers:h(env),body:JSON.stringify({p_id:crypto.randomUUID(),p_title:b.title,p_slug:b.slug,p_description:b.description,p_authors:b.authors,p_price:b.price_clp,p_published_at:b.published_at,p_published:!!b.published,p_stock:b.available_quantity,...bookDetails(b),p_cover_url:b.cover_url||null})});
  if(!r.ok)return json({error:'No se pudo crear el libro'},400);
  return json({ok:true},201);
 };
 export const onRequestPatch=async({request,env}:{request:Request;env:Env})=>{
  const b=await request.json().catch(()=>null) as any;
- if(!b?.id||!b?.title||!b?.slug||!b?.description||!Number.isInteger(b.price_clp)||b.price_clp<0||!isValidBookDate(b.published_at)||!validDetails(b))return json({error:'Revisa los datos del libro.'},400);
- const r=await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/admin_update_book`,{method:'POST',headers:h(env),body:JSON.stringify({p_id:b.id,p_title:b.title,p_slug:b.slug,p_description:b.description,p_authors:b.authors,p_price:b.price_clp,p_published_at:b.published_at,p_published:!!b.published,...bookDetails(b),p_cover_url:b.cover_url||null})});
- if(!r.ok)return json({error:'No se pudo actualizar el libro'},400);
+ if(!b?.id||!b?.title||!b?.slug||!b?.description||!Number.isInteger(b.price_clp)||b.price_clp<0||!isValidBookDate(b.published_at)||!Number.isInteger(b.available_quantity)||b.available_quantity<0||b.available_quantity>100000||!Number.isInteger(b.expected_available_quantity)||b.expected_available_quantity<0||!validDetails(b))return json({error:'Revisa los datos del libro.'},400);
+ const r=await fetch(`${env.SUPABASE_URL}/rest/v1/rpc/admin_update_book`,{method:'POST',headers:h(env),body:JSON.stringify({p_id:b.id,p_title:b.title,p_slug:b.slug,p_description:b.description,p_authors:b.authors,p_price:b.price_clp,p_published_at:b.published_at,p_published:!!b.published,p_expected_available_quantity:b.expected_available_quantity,p_available_quantity:b.available_quantity,...bookDetails(b),p_cover_url:b.cover_url||null})});
+ if(!r.ok){const error=await r.json().catch(()=>null) as {message?:string}|null;const changed=error?.message?.includes('Stock changed while this book was being edited');return json({error:changed?'El stock cambió mientras editabas. Vuelve a cargar el libro antes de guardar.':'No se pudo actualizar el libro'},changed?409:400)}
  return json({ok:true});
 };

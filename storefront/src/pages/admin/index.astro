@@ -33,8 +33,8 @@ import '../../styles/admin.css';
 <label data-book>Ancho (cm)<input name="width_cm" type="number" min="0.1" step="0.1"></label>
 <label data-book>Categorías<input name="categories" placeholder="Separadas por coma"></label>
 <label data-book>Colecciones<input name="collections" placeholder="Separadas por coma"></label>
-<label data-book id="initial-stock">Stock inicial<input name="stock_on_hand" type="number" min="0" step="1" value="0"></label>
-<p data-book id="stock-info" hidden></p>
+<label data-book>Unidades disponibles<input name="available_quantity" type="number" min="0" max="100000" step="1" value="0" required></label>
+<small data-book id="stock-info" class="full">Las unidades reservadas para pedidos pendientes no cambian.</small>
 <label data-post hidden>Fecha de publicación<input name="published_at" type="date"></label>
 <label class="full" data-post hidden>Resumen<textarea name="summary" rows="3"></textarea></label>
 <div class="full cover-field"><label for="content-cover">Portada</label><input id="content-cover" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG o WebP. Máximo 10 MB.</small><img id="content-preview" alt="Portada seleccionada" hidden></div>

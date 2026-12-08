@@ -71,14 +71,13 @@ function open(record:any=null){
  field('published').checked=record?.published||false;
  field('published_at').value=(record?.published_at||new Date().toISOString()).slice(0,10);
  field('summary').value=record?.description||'';
- field('stock_on_hand').value='0';
+ field('available_quantity').value=String(record?.available_quantity??0);
  field('price_clp').required=section==='books';
  field('published_at').required=section==='posts';
  document.querySelectorAll<HTMLElement>('[data-book]').forEach(e=>e.hidden=section!=='books');
  document.querySelectorAll<HTMLElement>('[data-post]').forEach(e=>e.hidden=section!=='posts');
- $('initial-stock').hidden=section!=='books'||!!record;
- $('stock-info').hidden=section!=='books'||!record;
- $('stock-info').textContent=record?'Disponibles: '+record.available_quantity+' · Reservados: '+record.stock_reserved:'';
+ $('stock-info').hidden=section!=='books';
+ $('stock-info').textContent=record?'Reservadas para pedidos pendientes: '+record.stock_reserved+' (no se modifican).':'Cantidad inicial disponible para la venta.';
  $('editor-title').textContent=section==='books'?(record?'Editar libro':'Nuevo libro'):(record?'Editar nota':'Nueva nota');
  $('body-label').textContent=section==='books'?'Descripción':'Contenido de la nota';
  editor.setMarkdown(record?.[section==='books'?'description':'body_markdown']||'');
@@ -122,7 +121,7 @@ form.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  const body=editor.getMarkdown();if(!body.trim()){$('save-message').textContent='Escribe el contenido antes de guardar.';return}
  const payload:any={id:selected?.id,title:field('title').value.trim(),slug:field('slug').value.trim(),authors:field('authors').value.split(',').map(x=>x.trim()).filter(Boolean),published:field('published').checked,cover_url:cover||coverOf(selected)};
- if(section==='books')Object.assign(payload,{price_clp:Number(field('price_clp').value),published_at:field('book_published_at').value,stock_on_hand:Number(field('stock_on_hand').value),pages:field('pages').value?Number(field('pages').value):null,height_cm:field('height_cm').value?Number(field('height_cm').value):null,width_cm:field('width_cm').value?Number(field('width_cm').value):null,isbn:field('isbn').value.trim()||null,categories:field('categories').value.split(',').map(x=>x.trim()).filter(Boolean),collections:field('collections').value.split(',').map(x=>x.trim()).filter(Boolean),description:body});
+ if(section==='books')Object.assign(payload,{price_clp:Number(field('price_clp').value),published_at:field('book_published_at').value,available_quantity:Number(field('available_quantity').value),expected_available_quantity:selected?.available_quantity,pages:field('pages').value?Number(field('pages').value):null,height_cm:field('height_cm').value?Number(field('height_cm').value):null,width_cm:field('width_cm').value?Number(field('width_cm').value):null,isbn:field('isbn').value.trim()||null,categories:field('categories').value.split(',').map(x=>x.trim()).filter(Boolean),collections:field('collections').value.split(',').map(x=>x.trim()).filter(Boolean),description:body});
  else Object.assign(payload,{description:field('summary').value,body_markdown:body,published_at:new Date(field('published_at').value+'T12:00:00Z').toISOString()});
  busy=true;$<HTMLButtonElement>('save-content').disabled=true;$('save-message').textContent='Guardando…';
  try{await api('/api/admin/'+section,{method:selected?'PATCH':'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});dirty=false;$('edit-view').hidden=true;$('list-view').hidden=false;$('admin-message').textContent='Guardado en Supabase. El sitio público no cambia hasta publicar el lote.';await Promise.all([load(),refreshPublishState()])}
